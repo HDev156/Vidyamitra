@@ -167,18 +167,18 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
     - **Property 13: Career Guidance Completeness**
     - **Validates: Requirements 5.1, 5.2, 5.3, 5.4**
   
-  - [~] 7.4 Write property test for guidance personalization
+  - [ ] 7.4 Write property test for guidance personalization
     - **Property 14: Guidance Personalization**
     - **Validates: Requirements 5.6**
   
-  - [~] 7.5 Write unit tests for AI services
+  - [ ] 7.5 Write unit tests for AI services
     - Test skill extraction from sample resume
     - Test guidance generation for specific internship
     - Test AI service timeout handling
     - Test malformed AI response handling
     - _Requirements: US-1 (1.5), US-5 (5.1-5.6)_
 
-- [~] 8. Checkpoint - Ensure matching, calendar, and AI tests pass
+- [ ] 8. Checkpoint - Ensure matching, calendar, and AI tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 9. Implement readiness score calculation
@@ -190,25 +190,25 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
     - Implement `generate_improvement_actions()` based on weakest component
     - _Requirements: US-6 (6.1-6.5)_
   
-  - [~] 9.2 Create readiness score API endpoint
+  - [ ] 9.2 Create readiness score API endpoint
     - Implement `GET /api/internships/{internship_id}/readiness`
     - Calculate and cache readiness score
     - Return overall score, component breakdown, recommendation, and improvement actions
     - _Requirements: US-6 (6.1-6.5)_
   
-  - [~] 9.3 Write property test for readiness score calculation
+  - [ ] 9.3 Write property test for readiness score calculation
     - **Property 15: Readiness Score Calculation**
     - **Validates: Requirements 6.1, 6.4**
   
-  - [~] 9.4 Write property test for readiness recommendation logic
+  - [ ] 9.4 Write property test for readiness recommendation logic
     - **Property 16: Readiness Recommendation Logic**
     - **Validates: Requirements 6.2, 6.3**
   
-  - [~] 9.5 Write property test for improvement actions generation
+  - [ ] 9.5 Write property test for improvement actions generation
     - **Property 17: Improvement Actions Generation**
     - **Validates: Requirements 6.5**
   
-  - [~] 9.6 Write unit tests for readiness edge cases
+  - [ ] 9.6 Write unit tests for readiness edge cases
     - Test readiness with score exactly 70 (boundary)
     - Test readiness with score 69 (boundary)
     - Test readiness with all components at 100
@@ -223,19 +223,19 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
     - Add pagination support
     - _Requirements: US-4 (4.1-4.7)_
   
-  - [~] 10.2 Create search API endpoint
+  - [ ] 10.2 Create search API endpoint
     - Implement `POST /api/internships/search`
     - Accept search filters in request body
     - Return ranked internships with match scores
     - _Requirements: US-4 (4.1-4.7)_
   
-  - [~] 10.3 Create internship details endpoint
+  - [ ] 10.3 Create internship details endpoint
     - Implement `GET /api/internships/{internship_id}`
     - Return complete internship information
     - Include verification status and trust score
     - _Requirements: US-3 (3.1-3.6), US-4 (4.1-4.7)_
   
-  - [~] 10.4 Write unit tests for search functionality
+  - [ ] 10.4 Write unit tests for search functionality
     - Test search with skill filter
     - Test search with role filter
     - Test search with multiple filters
@@ -252,29 +252,29 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
     - Implement `create_season_preparation_alert()` for upcoming seasons
     - _Requirements: US-8 (8.1-8.5)_
   
-  - [~] 11.2 Create alert API endpoints
+  - [ ] 11.2 Create alert API endpoints
     - Implement `GET /api/internships/alerts` with pagination
     - Implement `PATCH /api/internships/alerts/{alert_id}/read` to mark as read
     - Filter alerts by user_id
     - _Requirements: US-8 (8.1-8.5)_
   
-  - [~] 11.3 Write property test for new match alert creation
+  - [ ] 11.3 Write property test for new match alert creation
     - **Property 19: New Match Alert Creation**
     - **Validates: Requirements 8.1**
   
-  - [~] 11.4 Write property test for deadline alert creation
+  - [ ] 11.4 Write property test for deadline alert creation
     - **Property 20: Deadline Alert Creation**
     - **Validates: Requirements 8.2**
   
-  - [~] 11.5 Write property test for readiness improvement alert
+  - [ ] 11.5 Write property test for readiness improvement alert
     - **Property 21: Readiness Improvement Alert**
     - **Validates: Requirements 8.3**
   
-  - [~] 11.6 Write property test for season preparation alert
+  - [ ] 11.6 Write property test for season preparation alert
     - **Property 22: Season Preparation Alert**
     - **Validates: Requirements 8.4**
   
-  - [~] 11.7 Write unit tests for alert service
+  - [ ] 11.7 Write unit tests for alert service
     - Test alert creation
     - Test marking alert as read
     - Test alert filtering by user
@@ -287,17 +287,17 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
     - Create scam report record with "Pending" status
     - _Requirements: US-7 (7.3)_
   
-  - [~] 12.2 Create scam report API endpoint
+  - [ ] 12.2 Create scam report API endpoint
     - Implement `POST /api/internships/report-scam`
     - Accept internship_id, reason, and optional details
     - Return confirmation
     - _Requirements: US-7 (7.3)_
   
-  - [~] 12.3 Write property test for scam report submission
+  - [ ] 12.3 Write property test for scam report submission
     - **Property 18: Scam Report Submission**
     - **Validates: Requirements 7.3**
   
-  - [~] 12.4 Write unit tests for scam reporting
+  - [ ] 12.4 Write unit tests for scam reporting
     - Test report creation
     - Test report with missing details
     - Test duplicate reports
@@ -309,7 +309,7 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
   - Update API documentation
   - _Requirements: All user stories_
 
-- [~] 14. Checkpoint - Ensure all backend tests pass
+- [ ] 14. Checkpoint - Ensure all backend tests pass
   - Run full test suite
   - Verify all API endpoints work
   - Check authentication on protected routes
@@ -408,7 +408,7 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
     - Display preparation recommendations
     - _Requirements: US-2 (2.1-2.8)_
   
-  - [~] 19.2 Integrate calendar into dashboard
+  - [ ] 19.2 Integrate calendar into dashboard
     - Add calendar section to InternshipDiscovery page
     - Fetch calendar data based on user's semester
     - _Requirements: US-2 (2.1-2.8)_
@@ -421,7 +421,7 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
     - Group alerts by type
     - _Requirements: US-8 (8.1-8.5)_
   
-  - [~] 20.2 Add alert notifications to dashboard
+  - [ ] 20.2 Add alert notifications to dashboard
     - Add alert bell icon to navigation
     - Show unread count
     - Display recent alerts in dropdown
@@ -435,20 +435,20 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
     - Show examples of verified vs fraudulent listings
     - _Requirements: US-7 (7.1-7.4)_
   
-  - [~] 21.2 Create scam report modal
+  - [ ] 21.2 Create scam report modal
     - Build report form modal
     - Add reason selection
     - Add details text area
     - Integrate with report API
     - _Requirements: US-7 (7.3)_
 
-- [~] 22. Add navigation and routing
+- [ ] 22. Add navigation and routing
   - Update `frontend/src/App.jsx` with new routes
   - Add navigation links to dashboard
   - Add protected route guards
   - _Requirements: All user stories_
 
-- [~] 23. Final checkpoint - End-to-end testing
+- [ ] 23. Final checkpoint - End-to-end testing
   - Test complete user journey: Profile setup → Search → View details → Check readiness
   - Test verification flow with different internship types
   - Test alert creation and display
@@ -457,7 +457,7 @@ This implementation plan breaks down the Internship Discovery & Verification Mod
   - Check accessibility
   - Ensure all tests pass, ask the user if questions arise.
 
-- [~] 24. Documentation and deployment preparation
+- [ ] 24. Documentation and deployment preparation
   - Update API documentation
   - Add inline code comments
   - Create user guide for new features

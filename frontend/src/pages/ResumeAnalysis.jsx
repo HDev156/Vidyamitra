@@ -1,12 +1,16 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { resumeAPI } from '../services/api'
 import { Upload, CheckCircle, AlertCircle, FileText, Loader } from 'lucide-react'
+import { markResumeUploaded } from '../utils/progressTracker'
 
 function ResumeAnalysis() {
+  const navigate = useNavigate()
   const [file, setFile] = useState(null)
   const [analysis, setAnalysis] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false)
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0]
@@ -19,6 +23,8 @@ function ResumeAnalysis() {
     
     setLoading(true)
     setError(null)
+    setShowSuccessMessage(false)
+    
     try {
       const uploadRes = await resumeAPI.upload(file)
       // Backend returns { success: true, data: {...}, message: "..." }
@@ -30,6 +36,18 @@ function ResumeAnalysis() {
       // Backend returns { success: true, data: {...}, message: "..." }
       const analysisData = analysisRes.data.data || analysisRes.data
       setAnalysis(analysisData)
+      
+      // Update progress tracker - mark resume as uploaded and analyzed
+      const updatedProgress = markResumeUploaded()
+      
+      // Show success notification
+      setShowSuccessMessage(true)
+      console.log('✅ Resume analysis completed! Dashboard progress updated.')
+      console.log('📊 New career readiness score:', updatedProgress.careerReadinessScore + '%')
+      
+      // Hide success message after 5 seconds
+      setTimeout(() => setShowSuccessMessage(false), 5000)
+      
     } catch (error) {
       console.error('Analysis failed:', error)
       setError(error.response?.data?.detail || 'Failed to analyze resume. Please try again.')
@@ -148,6 +166,48 @@ function ResumeAnalysis() {
           }}>
             <AlertCircle size={20} color="#f56565" />
             <span style={{ color: '#c53030', fontWeight: '500' }}>{error}</span>
+          </div>
+        )}
+
+        {showSuccessMessage && (
+          <div style={{ 
+            background: 'linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%)', 
+            padding: '16px', 
+            borderRadius: '10px',
+            marginBottom: '20px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            border: '2px solid #48bb78',
+            animation: 'slideIn 0.3s ease-out'
+          }}>
+            <CheckCircle size={20} color="#48bb78" />
+            <div style={{ flex: 1 }}>
+              <span style={{ color: '#2f855a', fontWeight: '600', display: 'block' }}>
+                ✅ Resume analyzed successfully!
+              </span>
+              <span style={{ color: '#2f855a', fontSize: '14px' }}>
+                Your dashboard progress has been updated. Check your Career Readiness Score!
+              </span>
+            </div>
+            <a 
+              onClick={(e) => {
+                e.preventDefault()
+                navigate('/')
+              }}
+              style={{
+                background: '#48bb78',
+                color: 'white',
+                padding: '8px 16px',
+                borderRadius: '6px',
+                textDecoration: 'none',
+                fontSize: '14px',
+                fontWeight: '600',
+                whiteSpace: 'nowrap',
+                cursor: 'pointer'
+              }}>
+              View Dashboard
+            </a>
           </div>
         )}
 

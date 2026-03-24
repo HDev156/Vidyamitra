@@ -21,23 +21,45 @@ class LLMService:
             for model in genai.list_models():
                 if 'generateContent' in model.supported_generation_methods:
                     available_models.append(model.name)
+                    logger.info(f"Available model: {model.name}")
             
-            logger.info(f"Available models: {available_models}")
+            logger.info(f"All available models: {available_models}")
             
             # Try to use the first available model that supports generateContent
             if available_models:
-                # Remove 'models/' prefix if present
-                model_name = available_models[0].replace('models/', '')
+                # Use the full model name as returned by the API
+                model_name = available_models[0]
                 self.model = genai.GenerativeModel(model_name)
                 logger.info(f"LLM initialized with {model_name}")
             else:
                 raise ValueError("No models available that support generateContent")
                 
         except Exception as e:
-            logger.error(f"Failed to initialize model: {e}")
-            # Fallback to a common model name
-            self.model = genai.GenerativeModel('gemini-1.5-flash')
-            logger.info(f"LLM initialized with fallback model: gemini-1.5-flash")
+            logger.error(f"Failed to list models: {e}")
+            # Try the most common working model names
+            fallback_models = [
+                'models/gemini-2.5-flash',
+                'models/gemini-2.0-flash',
+                'models/gemini-flash-latest',
+                'models/gemini-pro-latest',
+                'gemini-2.0-flash',
+                'gemini-flash-latest',
+                'gemini-pro-latest'
+            ]
+            
+            model_initialized = False
+            for fallback_model in fallback_models:
+                try:
+                    self.model = genai.GenerativeModel(fallback_model)
+                    logger.info(f"LLM initialized with fallback model: {fallback_model}")
+                    model_initialized = True
+                    break
+                except Exception as fallback_error:
+                    logger.warning(f"Failed to initialize with {fallback_model}: {fallback_error}")
+                    continue
+            
+            if not model_initialized:
+                raise ValueError(f"Failed to initialize any model. Original error: {e}")
     
     async def generate_json_response(self, system_prompt: str, user_prompt: str) -> dict:
         """

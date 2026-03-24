@@ -4,10 +4,12 @@ Authentication Service using MongoDB
 from datetime import datetime, timedelta
 from typing import Optional
 import bcrypt
+from jose import JWTError, jwt
 from app.models.user import UserCreate, User
 from core.database import get_database
 from bson import ObjectId
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +18,8 @@ class AuthService:
     def __init__(self):
         self.db = get_database()
         self.users_collection = self.db.users if self.db is not None else None
+        self.secret_key = os.getenv("SECRET_KEY", "your-secret-key-here")
+        self.algorithm = os.getenv("ALGORITHM", "HS256")
     
     def verify_password(self, plain_password: str, hashed_password: str) -> bool:
         """Verify a password against its hash"""
@@ -113,7 +117,23 @@ class AuthService:
             full_name=user_doc["full_name"],
             created_at=user_doc["created_at"]
         )
+    
+    async def get_current_user(self, token: str) -> Optional[User]:
+        """Get current user from JWT token"""
+        try:
+            payload = jwt.decode(token, self.secret_key, algorithms=[self.algorithm])
+            email: str = payload.get("sub")
+            if email is None:
+                return None
+            return await self.get_user_by_email(email)
+        except JWTError:
+            return None
 
 def get_auth_service() -> AuthService:
     """Get AuthService instance"""
     return AuthService()
+
+async def get_current_user(token: str) -> Optional[User]:
+    """Helper function to get current user from token"""
+    auth_service = get_auth_service()
+    return await auth_service.get_current_user(token)

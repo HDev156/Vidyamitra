@@ -1,10 +1,14 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Upload, CheckCircle, AlertCircle, FileText, Loader, Award, Code, TrendingUp, ExternalLink, Copy, Building } from 'lucide-react'
 import axios from 'axios'
+import { markResumeUploaded } from '../utils/progressTracker'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001/api'
 
 function ContextAwareResume() {
+  const navigate = useNavigate()
+  
   // Step tracking
   const [currentStep, setCurrentStep] = useState(1)
   
@@ -116,6 +120,12 @@ function ContextAwareResume() {
       
       setAnalysis(analysisRes.data.data || analysisRes.data)
       setCurrentStep(3)
+      
+      // Update progress tracker - mark resume as uploaded and analyzed
+      const updatedProgress = markResumeUploaded()
+      console.log('✅ Resume analysis completed! Dashboard progress updated.')
+      console.log('📊 New career readiness score:', updatedProgress.careerReadinessScore + '%')
+      
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to analyze resume')
     }
@@ -430,6 +440,41 @@ function ContextAwareResume() {
       {/* STEP 3: Results */}
       {currentStep === 3 && analysis && (
         <>
+          {/* Success Notification */}
+          <div className="card" style={{ 
+            background: 'linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%)', 
+            border: '2px solid #48bb78',
+            marginBottom: '24px'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+              <CheckCircle size={32} color="#48bb78" />
+              <div style={{ flex: 1 }}>
+                <h3 style={{ color: '#22543d', marginBottom: '4px', fontSize: '20px' }}>
+                  ✅ Resume Analysis Complete!
+                </h3>
+                <p style={{ color: '#2f855a', fontSize: '14px' }}>
+                  Your dashboard progress has been updated. Check your Career Readiness Score!
+                </p>
+              </div>
+              <button
+                onClick={() => navigate('/')}
+                style={{
+                  background: '#48bb78',
+                  color: 'white',
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                View Dashboard →
+              </button>
+            </div>
+          </div>
+
           {/* Role Fit Score */}
           <div className="card" style={{ 
             background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -889,7 +934,20 @@ function ContextAwareResume() {
             </div>
           )}
 
-          <div style={{ textAlign: 'center', marginTop: '32px' }}>
+          <div style={{ textAlign: 'center', marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => navigate('/')}
+              className="btn"
+              style={{ 
+                padding: '14px 32px', 
+                fontSize: '16px',
+                background: '#48bb78',
+                color: 'white',
+                border: 'none'
+              }}
+            >
+              ✅ View Dashboard
+            </button>
             <button
               onClick={() => {
                 setCurrentStep(1)

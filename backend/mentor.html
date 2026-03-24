@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>AI Mentor</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050508;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#card{width:96vw;max-width:1100px;height:88vh;border-radius:20px;border:1px solid rgba(255,255,255,0.07);background:rgba(10,10,20,0.97);box-shadow:0 30px 80px rgba(0,0,0,0.8);display:flex;overflow:hidden}
+#left{flex:1;display:flex;flex-direction:column;padding:28px;min-width:0}
+#hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-shrink:0}
+#hdr h1{color:#fff;font-size:24px;font-weight:700;line-height:1}
+#hdr p{color:rgba(255,255,255,0.3);font-size:12px;margin-top:3px}
+#badge{font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);cursor:pointer;white-space:nowrap}
+#badge.on{background:rgba(34,197,94,0.15);color:#4ade80;border-color:rgba(34,197,94,0.3)}
+#msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px;margin-bottom:10px}
+#msgs::-webkit-scrollbar{width:3px}
+#msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+#empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:rgba(255,255,255,0.2);gap:10px;text-align:center}
+#empty .ico{font-size:40px}
+#empty span{font-size:13px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:#6d28d9;color:#fff}
+.msg.ai{align-self:flex-start;background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.08)}
+.msg.ai.streaming{border-color:rgba(109,40,217,0.5)}
+.msg.ai a{color:#818cf8;text-decoration:underline}
+.cursor{display:inline-block;width:6px;height:14px;background:#8b5cf6;margin-left:3px;vertical-align:middle;animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+#status-row{font-size:11px;color:rgba(255,255,255,0.25);margin-bottom:8px;flex-shrink:0;min-height:16px}
+#input-row{display:flex;gap:8px;align-items:flex-end;flex-shrink:0}
+textarea{flex:1;resize:none;border-radius:12px;padding:10px 14px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:14px;outline:none;font-family:inherit}
+textarea:focus{border-color:rgba(139,92,246,0.5)}
+textarea::placeholder{color:rgba(255,255,255,0.25)}
+textarea:disabled{opacity:0.4}
+#btns{display:flex;flex-direction:column;gap:6px}
+.ibtn{padding:9px 12px;border-radius:10px;border:none;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center}
+#send-btn{background:#7c3aed}
+#send-btn:disabled{background:rgba(255,255,255,0.1);cursor:not-allowed}
+#mic-btn{background:rgba(255,255,255,0.1)}
+#mic-btn.on{background:#dc2626}
+#bottom-row{display:flex;gap:8px;margin-top:8px;flex-shrink:0}
+.cbtn{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:none;cursor:pointer;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.5);font-size:12px;font-family:inherit}
+#stop-btn{color:#fb923c;display:none}
+#clear-btn{margin-left:auto;color:rgba(255,255,255,0.25)}
+#right{flex:1;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);border-left:1px solid rgba(255,255,255,0.06);position:relative;overflow:hidden}
+#glow{position:absolute;top:-20%;left:-10%;width:60%;height:60%;background:radial-gradient(ellipse,rgba(139,92,246,0.15) 0%,transparent 70%);pointer-events:none;border-radius:50%}
+#spline-container{width:100%;height:100%;position:absolute;top:0;left:0}
+#canvas3d{width:100%;height:100%;display:block}
+#robot{font-size:120px;opacity:0.6;animation:float 4s ease-in-out infinite;display:none;position:absolute;z-index:1}
+#robot.show{display:block}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+#right-label{position:absolute;bottom:24px;color:rgba(255,255,255,0.2);font-size:12px}
+</style>
+</head>
+<body>
+<div id="card">
+  <div id="left">
+    <div id="hdr">
+      <div>
+        <h1>AI Mentor</h1>
+        <p>Powered by Mistral 7B &middot; local &amp; free</p>
+      </div>
+      <div id="badge" onclick="manualReconnect()" title="Click to reconnect">&#9679; Disconnected</div>
+    </div>
+    <div id="msgs">
+      <div id="empty">
+        <div class="ico">&#127908;</div>
+        <span>Ask me anything &mdash; type or speak</span>
+      </div>
+    </div>
+    <div id="status-row"></div>
+    <div id="input-row">
+      <textarea id="text-input" rows="2" placeholder="Connecting..." disabled
+        onkeydown="handleKey(event)" oninput="onInput()"></textarea>
+      <div id="btns">
+        <button class="ibtn" id="send-btn" onclick="sendMsg()" disabled>&#10148;</button>
+        <button class="ibtn" id="mic-btn" onclick="toggleMic()">&#127908;</button>
+      </div>
+    </div>
+    <div id="bottom-row">
+      <button class="cbtn" id="mute-btn" onclick="toggleMute()">&#128266; Voice on</button>
+      <button class="cbtn" id="stop-btn" onclick="stopGen()">&#9632; Stop</button>
+      <button class="cbtn" id="clear-btn" onclick="clearChat()">&#128465; Clear</button>
+    </div>
+  </div>
+
+  <div id="right">
+    <div id="glow"></div>
+    <div id="spline-container">
+      <canvas id="canvas3d"></canvas>
+    </div>
+    <div id="robot">&#129302;</div>
+    <div id="right-label">AI Mentor &middot; Mistral 7B</div>
+  </div>
+</div>
+
+<script type="module">
+// Import Spline runtime
+import { Application } from 'https://unpkg.com/@splinetool/runtime@1.9.28/build/runtime.js';
+
+// Load Spline scene
+const canvas = document.getElementById('canvas3d');
+const robot = document.getElementById('robot');
+
+try {
+  const app = new Application(canvas);
+  
+  app.load('https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode')
+    .then(() => {
+      console.log('✅ Spline 3D scene loaded successfully');
+    })
+    .catch((err) => {
+      console.error('❌ Failed to load Spline:', err);
+      robot.classList.add('show');
+    });
+} catch (err) {
+  console.error('❌ Spline error:', err);
+  robot.classList.add('show');
+}
+</script>
+
+<script>
+var ws = null;
+var isConn = false;
+var isStream = false;
+var isMuted = false;
+var isListen = false;
+var recognition = null;
+var curMsgEl = null;
+var curText = '';
+var pendingBuf = '';
+var ttsQueue = [];
+var ttsPlaying = false;
+var selVoice = null;
+var reconnTimer = null;
+var reconnAttempts = 0;
+var synth = window.speechSynthesis;
+
+function connect() {
+  if (ws && ws.readyState === WebSocket.OPEN) return;
+  var host = window.location.host || 'localhost:8001';
+  var url = 'ws://' + host + '/ws/mentor';
+  try {
+    ws = new WebSocket(url);
+    ws.onopen = function() {
+      isConn = true;
+      reconnAttempts = 0;
+      setBadge(true);
+      var inp = document.getElementById('text-input');
+      inp.disabled = false;
+      inp.placeholder = 'Type or speak your message...';
+      document.getElementById('send-btn').disabled = false;
+    };
+    ws.onmessage = function(e) {
+      var d = JSON.parse(e.data);
+      if (d.type === 'ai_text_chunk') onChunk(d.data);
+      else if (d.type === 'ai_response_complete') onDone();
+      else if (d.type === 'error') console.error('AI error:', d.data);
+    };
+    ws.onerror = function(e) { console.error('WS error', e); };
+    ws.onclose = function(e) {
+      isConn = false;
+      setBadge(false);
+      var inp = document.getElementById('text-input');
+      inp.disabled = true;
+      inp.placeholder = 'Reconnecting...';
+      document.getElementById('send-btn').disabled = true;
+      schedReconn();
+    };
+  } catch(e) { schedReconn(); }
+}
+
+function manualReconnect() {
+  if (!isConn) { reconnAttempts = 0; if (reconnTimer) { clearTimeout(reconnTimer); reconnTimer = null; } connect(); }
+}
+
+function schedReconn() {
+  if (reconnTimer) return;
+  var delay = Math.min(2000 * Math.pow(1.5, reconnAttempts), 10000);
+  reconnAttempts++;
+  reconnTimer = setTimeout(function() { reconnTimer = null; connect(); }, delay);
+}
+
+function setBadge(on) {
+  var b = document.getElementById('badge');
+  b.className = on ? 'on' : '';
+  b.textContent = on ? '\u25CF Connected' : '\u25CF Disconnected';
+}
+
+function sendMsg() {
+  var el = document.getElementById('text-input');
+  var txt = el.value.trim();
+  if (!txt || !isConn) return;
+  stopSpeech();
+  hideEmpty();
+  addMsg(txt, 'user');
+  el.value = '';
+  document.getElementById('send-btn').disabled = true;
+  curMsgEl = addMsg('', 'ai streaming');
+  curText = ''; pendingBuf = ''; isStream = true;
+  document.getElementById('stop-btn').style.display = 'flex';
+  setStatus('generating', 'Generating...');
+  ws.send(JSON.stringify({ type: 'text_message', data: txt }));
+}
+
+function onChunk(chunk) {
+  if (!curMsgEl) return;
+  curText += chunk;
+  curMsgEl.innerHTML = fmt(curText) + '<span class="cursor"></span>';
+  scrollBot();
+  if (!isMuted) {
+    pendingBuf += chunk;
+    // strip URLs from speech buffer
+    pendingBuf = pendingBuf.replace(/https?:[/][/]\S+/g, '').replace(/www[.]\S+/g, '');
+    var i = pendingBuf.search(/[.!?]\s/);
+    if (i > 40) { ttsEnq(pendingBuf.slice(0, i + 1)); pendingBuf = pendingBuf.slice(i + 2); }
+  }
+}
+
+function onDone() {
+  if (!curMsgEl) return;
+  curMsgEl.innerHTML = fmt(curText);
+  curMsgEl.classList.remove('streaming');
+  curMsgEl = null; isStream = false;
+  document.getElementById('stop-btn').style.display = 'none';
+  document.getElementById('send-btn').disabled = false;
+  setStatus('', '');
+  if (!isMuted && pendingBuf.trim()) { ttsEnq(pendingBuf); pendingBuf = ''; }
+  scrollBot();
+}
+
+function stopGen() {
+  if (ws && isConn) ws.send(JSON.stringify({ type: 'interrupt', data: '' }));
+  isStream = false;
+  if (curMsgEl) { curMsgEl.innerHTML = fmt(curText); curMsgEl.classList.remove('streaming'); curMsgEl = null; }
+  document.getElementById('stop-btn').style.display = 'none';
+  document.getElementById('send-btn').disabled = false;
+  stopSpeech(); setStatus('', '');
+}
+
+function addMsg(txt, cls) {
+  var msgs = document.getElementById('msgs');
+  var d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.innerHTML = txt ? fmt(txt) : '';
+  msgs.appendChild(d); scrollBot(); return d;
+}
+
+function fmt(t) {
+  return t
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`(.+?)`/g, '<code style="background:rgba(0,0,0,0.4);padding:1px 5px;border-radius:4px">$1</code>')
+    .replace(/https?:[/][/][^\s<>"]+/g, function(u) {
+      var label = u.replace(/^https?:[/][/](www[.])?/, '').substring(0, 40);
+      return '<a href="' + u + '" target="_blank" rel="noopener">' + label + '</a>';
+    })
+    .replace(/\n/g, '<br>');
+}
+
+function scrollBot() { var m = document.getElementById('msgs'); m.scrollTop = m.scrollHeight; }
+function hideEmpty() { var e = document.getElementById('empty'); if (e) e.remove(); }
+function clearChat() {
+  document.getElementById('msgs').innerHTML = '<div id="empty"><div class="ico">&#127908;</div><span>Ask me anything &mdash; type or speak</span></div>';
+  curText = ''; curMsgEl = null; stopSpeech(); setStatus('', '');
+}
+function setStatus(type, label) {
+  document.getElementById('status-row').innerHTML = type ? '<span style="color:' + (type==='listening'?'#f87171':type==='speaking'?'#a78bfa':'#60a5fa') + '">\u25CF ' + label + '</span>' : '';
+}
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
+function onInput() {
+  var v = document.getElementById('text-input').value.trim();
+  document.getElementById('send-btn').disabled = !v || !isConn;
+}
+
+// Mic
+function toggleMic() { isListen ? stopMic() : startMic(); }
+function startMic() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Use Chrome or Safari for voice input'); return; }
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+  var silTimer = null;
+  var lastFinal = '';
+  recognition.onresult = function(e) {
+    var fin = '', interim = '';
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) fin += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    var inp = document.getElementById('text-input');
+    if (fin && fin !== lastFinal) {
+      inp.value = (inp.value + ' ' + fin).trim();
+      lastFinal = fin;
+    } else if (!inp.value) {
+      inp.value = interim;
+    }
+    onInput();
+    clearTimeout(silTimer);
+    if (inp.value.trim().length > 3 && isConn && !isStream) {
+      silTimer = setTimeout(function() {
+        if (inp.value.trim() && !isStream) { stopMic(); sendMsg(); }
+      }, 2000);
+    }
+  };
+  recognition.onerror = function(e) { if (e.error !== 'no-speech') console.error(e.error); stopMic(); };
+  recognition.onend = function() { if (isListen) recognition.start(); };
+  recognition.start();
+  isListen = true;
+  document.getElementById('mic-btn').className = 'ibtn on';
+  document.getElementById('mic-btn').innerHTML = '&#128308;';
+  setStatus('listening', 'Listening...');
+}
+function stopMic() {
+  if (recognition) { recognition.onend = null; recognition.stop(); recognition = null; }
+  isListen = false;
+  document.getElementById('mic-btn').className = 'ibtn';
+  document.getElementById('mic-btn').innerHTML = '&#127908;';
+  setStatus('', '');
+}
+
+// TTS
+function cleanTTS(t) {
+  return t.replace(/<[^>]+>/g, '').replace(/https?:[/][/]\S+/g, '').replace(/www[.]\S+/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`#]/g, '').replace(/\s{2,}/g, ' ').trim();
+}
+function getVoice() {
+  if (selVoice) return selVoice;
+  var vs = synth.getVoices();
+  var names = ['Samantha', 'Google US English', 'Microsoft Aria Online', 'Victoria', 'Karen', 'Moira'];
+  for (var i = 0; i < names.length; i++) {
+    var v = vs.find(function(v) { return v.name.indexOf(names[i]) >= 0; });
+    if (v) { selVoice = v; return v; }
+  }
+  selVoice = vs.find(function(v) { return v.lang.indexOf('en') === 0; }) || vs[0] || null;
+  return selVoice;
+}
+function ttsEnq(txt) {
+  if (isMuted) return;
+  var c = cleanTTS(txt);
+  if (!c || c.length < 3) return;
+  if (ttsQueue.length > 4) return; // prevent pile-up
+  ttsQueue.push(c);
+  if (!ttsPlaying) ttsNext();
+}
+function ttsNext() {
+  if (isMuted || !ttsQueue.length) { ttsPlaying = false; return; }
+  ttsPlaying = true;
+  var utt = new SpeechSynthesisUtterance(ttsQueue.shift());
+  utt.voice = getVoice();
+  utt.rate = 1.0; utt.pitch = 1.0; utt.volume = 1.0;
+  utt.onstart = function() { setStatus('speaking', 'Speaking...'); };
+  utt.onend = function() { setTimeout(ttsNext, 50); };
+  utt.onerror = function() { ttsNext(); };
+  synth.speak(utt);
+}
+function stopSpeech() { ttsQueue = []; ttsPlaying = false; synth.cancel(); pendingBuf = ''; setStatus('', ''); }
+function toggleMute() {
+  isMuted = !isMuted;
+  var b = document.getElementById('mute-btn');
+  if (isMuted) { stopSpeech(); b.innerHTML = '&#128263; Voice off'; }
+  else { b.innerHTML = '&#128266; Voice on'; }
+}
+
+// Init
+connect();
+synth.onvoiceschanged = function() { selVoice = null; getVoice(); };
+</script>
+</body>
+</html>

@@ -6,9 +6,12 @@ __pycache__/
 .Python
 venv/
 venv_py312/
+venv_new/
+venv_py312_new/
+.venv/
 env/
 ENV/
-.venv
+.env/
 *.egg-info/
 dist/
 build/

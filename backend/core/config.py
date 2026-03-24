@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     
     # External APIs
+    DEEPGRAM_API_KEY: str = os.getenv("DEEPGRAM_API_KEY", "")
     GOOGLE_API_KEY: str = os.getenv("GOOGLE_API_KEY", "")
     GOOGLE_CSE_ID: str = os.getenv("GOOGLE_CSE_ID", "")
     YOUTUBE_API_KEY: str = os.getenv("YOUTUBE_API_KEY", "")
@@ -54,11 +55,13 @@ class Settings(BaseSettings):
     AGORA_ASR_LANGUAGE: str = os.getenv("AGORA_ASR_LANGUAGE", "en-US")
     
     # CORS
-    CORS_ORIGINS: list = ["http://localhost:5173", "http://localhost:3000"]
+    CORS_ORIGINS: list = ["http://localhost:5173", "http://localhost:3000", "http://localhost:5174"]
     
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "ignore"
+
 
 @lru_cache()
 def get_settings() -> Settings:

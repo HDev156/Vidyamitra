@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { interviewAPI } from '../services/api'
 import { Play, Send, MessageSquare, Loader, CheckCircle, AlertCircle } from 'lucide-react'
+import { recordMockInterview } from '../utils/progressTracker'
 
 function MockInterview() {
+  const navigate = useNavigate()
   const [formData, setFormData] = useState({
     role: '',
     experience_level: 'entry',
@@ -14,6 +17,8 @@ function MockInterview() {
   const [feedback, setFeedback] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [interviewComplete, setInterviewComplete] = useState(false)
+  const [allScores, setAllScores] = useState([])
 
   const generateQuestions = async () => {
     setLoading(true)
@@ -43,6 +48,19 @@ function MockInterview() {
       // Backend returns { success: true, data: {...}, message: "..." }
       const data = response.data.data || response.data
       setFeedback(data)
+      
+      // Store the score
+      setAllScores([...allScores, data.overall_score])
+      
+      // If this is the last question, mark interview as complete
+      if (currentQuestion === questions.length - 1) {
+        const avgScore = [...allScores, data.overall_score].reduce((a, b) => a + b, 0) / questions.length
+        const updatedProgress = recordMockInterview(Math.round(avgScore))
+        setInterviewComplete(true)
+        console.log('✅ Mock interview completed! Dashboard progress updated.')
+        console.log('📊 New career readiness score:', updatedProgress.careerReadinessScore + '%')
+      }
+      
     } catch (error) {
       console.error('Failed to evaluate answer:', error)
       setError(error.response?.data?.detail || 'Failed to evaluate answer. Please try again.')
@@ -401,13 +419,32 @@ function MockInterview() {
                   <div style={{ 
                     background: 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)',
                     color: 'white',
-                    padding: '24px',
+                    padding: '32px',
                     borderRadius: '12px',
                     textAlign: 'center'
                   }}>
-                    <CheckCircle size={48} style={{ margin: '0 auto 16px' }} />
-                    <h3 style={{ color: 'white', marginBottom: '8px' }}>Interview Complete!</h3>
-                    <p style={{ opacity: 0.9 }}>Great job completing all questions</p>
+                    <CheckCircle size={56} style={{ margin: '0 auto 20px' }} />
+                    <h3 style={{ color: 'white', marginBottom: '12px', fontSize: '24px' }}>Interview Complete!</h3>
+                    <p style={{ opacity: 0.9, marginBottom: '24px', fontSize: '16px' }}>
+                      Great job completing all questions. Your progress has been updated!
+                    </p>
+                    <button
+                      onClick={() => navigate('/')}
+                      style={{
+                        display: 'inline-block',
+                        background: 'white',
+                        color: '#48bb78',
+                        padding: '14px 32px',
+                        borderRadius: '8px',
+                        textDecoration: 'none',
+                        fontSize: '16px',
+                        fontWeight: '600',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+                        border: 'none',
+                        cursor: 'pointer'
+                      }}>
+                      View Dashboard →
+                    </button>
                   </div>
                 )}
               </div>

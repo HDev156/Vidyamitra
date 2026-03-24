@@ -1,11 +1,12 @@
 .app {
   min-height: 100vh;
+  background: var(--bg-lavender);
 }
 
 .navbar {
-  background: rgba(255, 255, 255, 0.98);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(139, 127, 216, 0.08);
   padding: 16px 0;
   margin-bottom: 32px;
   position: sticky;
@@ -25,10 +26,7 @@
 .nav-brand {
   font-size: 26px;
   font-weight: 800;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--primary-purple);
   text-decoration: none;
   letter-spacing: -0.5px;
 }
@@ -40,7 +38,7 @@
 }
 
 .nav-links a {
-  color: #4a5568;
+  color: var(--text-medium);
   text-decoration: none;
   font-weight: 500;
   padding: 10px 18px;
@@ -50,14 +48,14 @@
 }
 
 .nav-links a:hover {
-  background: rgba(102, 126, 234, 0.1);
-  color: #667eea;
+  background: rgba(139, 127, 216, 0.1);
+  color: var(--primary-purple);
 }
 
 .nav-links a.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-purple);
   color: white;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(139, 127, 216, 0.3);
 }
 
 /* Profile Dropdown */
@@ -69,7 +67,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-purple);
   color: white;
   display: flex;
   align-items: center;
@@ -82,8 +80,8 @@
 
 .profile-avatar:hover {
   transform: scale(1.05);
-  border-color: #667eea;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  border-color: var(--primary-purple-light);
+  box-shadow: 0 4px 12px rgba(139, 127, 216, 0.3);
 }
 
 .dropdown-menu {
@@ -92,7 +90,7 @@
   right: 0;
   background: white;
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px rgba(139, 127, 216, 0.15);
   min-width: 200px;
   overflow: hidden;
   opacity: 0;
@@ -109,7 +107,7 @@
 
 .dropdown-item {
   padding: 14px 20px;
-  color: #4a5568;
+  color: var(--text-medium);
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -125,8 +123,8 @@
 }
 
 .dropdown-item:hover {
-  background: rgba(102, 126, 234, 0.08);
-  color: #667eea;
+  background: rgba(139, 127, 216, 0.08);
+  color: var(--primary-purple);
 }
 
 .dropdown-item.danger {
@@ -151,7 +149,7 @@
   border: none;
   cursor: pointer;
   padding: 8px;
-  color: #4a5568;
+  color: var(--text-medium);
 }
 
 .mobile-menu {
@@ -176,14 +174,14 @@
     left: 0;
     right: 0;
     background: white;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 8px 24px rgba(139, 127, 216, 0.15);
     padding: 16px;
     gap: 8px;
   }
 
   .mobile-menu a {
     padding: 14px 20px;
-    color: #4a5568;
+    color: var(--text-medium);
     text-decoration: none;
     font-weight: 500;
     border-radius: 10px;
@@ -192,8 +190,8 @@
 
   .mobile-menu a:hover,
   .mobile-menu a.active {
-    background: rgba(102, 126, 234, 0.1);
-    color: #667eea;
+    background: rgba(139, 127, 216, 0.1);
+    color: var(--primary-purple);
   }
 
   .nav-container {

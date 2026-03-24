@@ -71,7 +71,7 @@ class AgoraService:
                     "remote_rtc_uids": [user_uid],
                     "idle_timeout": 300,  # 5 minutes
                     "llm": {
-                        "url": f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?alt=sse&key={settings.AGORA_LLM_API_KEY}",
+                        "url": f"https://generativelanguage.googleapis.com/v1beta/models/{settings.AGORA_LLM_MODEL}:streamGenerateContent?alt=sse&key={settings.AGORA_LLM_API_KEY}",
                         "system_messages": [
                             {
                                 "parts": [
@@ -88,7 +88,7 @@ class AgoraService:
                         "style": "gemini",
                         "ignore_empty": True,
                         "params": {
-                            "model": "gemini-2.0-flash"
+                            "model": settings.AGORA_LLM_MODEL
                         }
                     },
                     "tts": {

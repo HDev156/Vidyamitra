@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .status { color: #4CAF50; font-weight: bold; }
+        .error { color: #f44336; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Frontend Debug Test</h1>
+        <div id="tests"></div>
+        <div id="info"></div>
+    </div>
+
+    <script>
+        const testsDiv = document.getElementById('tests');
+        const infoDiv = document.getElementById('info');
+        
+        // Test 1: Basic HTML/CSS
+        testsDiv.innerHTML += '<p class="status">✅ HTML/CSS Loading</p>';
+        
+        // Test 2: JavaScript execution
+        testsDiv.innerHTML += '<p class="status">✅ JavaScript Executing</p>';
+        
+        // Test 3: DOM manipulation
+        testsDiv.innerHTML += '<p class="status">✅ DOM Manipulation Working</p>';
+        
+        // Test 4: Network connectivity
+        fetch('/vite.svg')
+            .then(response => {
+                if (response.ok) {
+                    testsDiv.innerHTML += '<p class="status">✅ Static File Loading</p>';
+                } else {
+                    testsDiv.innerHTML += '<p class="error">❌ Static File Loading Failed</p>';
+                }
+            })
+            .catch(error => {
+                testsDiv.innerHTML += '<p class="error">❌ Network Error: ' + error.message + '</p>';
+            });
+        
+        // Test 5: React availability
+        try {
+            if (typeof React !== 'undefined') {
+                testsDiv.innerHTML += '<p class="status">✅ React Available</p>';
+            } else {
+                testsDiv.innerHTML += '<p class="error">❌ React Not Available</p>';
+            }
+        } catch (e) {
+            testsDiv.innerHTML += '<p class="error">❌ React Check Failed: ' + e.message + '</p>';
+        }
+        
+        // System info
+        infoDiv.innerHTML = `
+            <h3>System Information:</h3>
+            <p><strong>URL:</strong> ${window.location.href}</p>
+            <p><strong>User Agent:</strong> ${navigator.userAgent}</p>
+            <p><strong>Time:</strong> ${new Date().toLocaleString()}</p>
+            <p><strong>Screen:</strong> ${screen.width}x${screen.height}</p>
+            <p><strong>Viewport:</strong> ${window.innerWidth}x${window.innerHeight}</p>
+        `;
+        
+        // Console test
+        console.log('🔧 Debug page loaded successfully');
+        console.log('Current URL:', window.location.href);
+        console.log('Document ready state:', document.readyState);
+    </script>
+</body>
+</html>

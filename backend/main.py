@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import auth, resume, interview, career, job_match, project_ideas, career_intent, advanced_interview, internship, ai_mentor
+from app.routers import auth, resume, interview, career, job_match, project_ideas, career_intent, advanced_interview, internship, ai_mentor, adaptive_interview_profile
+import ws_ai_mentor
+
 from core.config import get_settings
 from core.database import connect_to_mongo, close_mongo_connection
 import logging
@@ -42,6 +44,8 @@ app.include_router(job_match.router, prefix="/api/ai/job-match", tags=["AI - Job
 app.include_router(project_ideas.router, prefix="/api/ai/projects", tags=["AI - Project Generator"])
 app.include_router(internship.router, prefix="/api/internships", tags=["Internship Discovery"])
 app.include_router(ai_mentor.router, prefix="/api/ai/mentor", tags=["AI - Conversational Mentor"])
+app.include_router(ws_ai_mentor.router, tags=["AI - Voice Mentor WebSocket"])
+app.include_router(adaptive_interview_profile.router, tags=["Adaptive Interview - Profile"])
 
 @app.on_event("startup")
 async def startup_event():
@@ -52,6 +56,7 @@ async def startup_event():
     
     # Connect to MongoDB
     await connect_to_mongo()
+    logger.info("Application startup complete")
 
 @app.on_event("shutdown")
 async def shutdown_event():

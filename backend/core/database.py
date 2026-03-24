@@ -62,6 +62,29 @@ async def create_indexes():
         await mongodb.db.internship_profiles.create_index("skills")
         await mongodb.db.internship_profiles.create_index("preferred_roles")
         
+        # Adaptive interview profiles indexes
+        await mongodb.db.interview_profiles.create_index("user_id", unique=True)
+        await mongodb.db.interview_profiles.create_index("skills.skill")
+        await mongodb.db.interview_profiles.create_index("desired_role")
+        
+        # Adaptive interview sessions indexes
+        await mongodb.db.interview_sessions.create_index([("user_id", 1), ("status", 1)])
+        await mongodb.db.interview_sessions.create_index("expires_at", expireAfterSeconds=0)
+        await mongodb.db.interview_sessions.create_index([("user_id", 1), ("started_at", -1)])
+        await mongodb.db.interview_sessions.create_index("interview_type")
+        
+        # Performance reports indexes
+        await mongodb.db.performance_reports.create_index("session_id", unique=True)
+        await mongodb.db.performance_reports.create_index([("user_id", 1), ("generated_at", -1)])
+        await mongodb.db.performance_reports.create_index("interview_readiness")
+        await mongodb.db.performance_reports.create_index("overall_score")
+        
+        # Question bank indexes
+        await mongodb.db.question_bank.create_index([("skill", 1), ("difficulty", 1), ("type", 1)])
+        await mongodb.db.question_bank.create_index("usage_count")
+        await mongodb.db.question_bank.create_index("avg_score")
+        await mongodb.db.question_bank.create_index("created_at")
+        
         logger.info("Database indexes created successfully")
     except Exception as e:
         logger.warning(f"Failed to create indexes: {e}")

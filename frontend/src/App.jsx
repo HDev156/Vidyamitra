@@ -8,6 +8,7 @@ import MockInterview from './pages/MockInterview'
 import CareerPath from './pages/CareerPath'
 import AIMentor from './pages/AIMentor'
 import InternshipProfile from './pages/InternshipProfile'
+import InternshipList from './pages/InternshipList'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import './App.css'
@@ -36,6 +37,7 @@ function Navbar({ setIsAuthenticated }) {
           <Link to="/resume" className={isActive('/resume') ? 'active' : ''}>Resume Analysis</Link>
           <Link to="/interview" className={isActive('/interview') ? 'active' : ''}>Mock Interview</Link>
           <Link to="/career" className={isActive('/career') ? 'active' : ''}>Career Path</Link>
+          <Link to="/ai-mentor" className={isActive('/ai-mentor') ? 'active' : ''}>AI Mentor</Link>
           
           {/* Profile Dropdown */}
           <div className="profile-dropdown">
@@ -102,6 +104,13 @@ function Navbar({ setIsAuthenticated }) {
         >
           Career Path
         </Link>
+        <Link 
+          to="/ai-mentor" 
+          className={isActive('/ai-mentor') ? 'active' : ''}
+          onClick={() => setShowMobileMenu(false)}
+        >
+          AI Mentor
+        </Link>
         <div className="dropdown-divider"></div>
         <button className="dropdown-item" onClick={handleLogout}>
           <LogOut size={18} />
@@ -113,7 +122,10 @@ function Navbar({ setIsAuthenticated }) {
 }
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(true) // Set to true for demo mode
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    const token = localStorage.getItem('token')
+    return !!token
+  })
 
   return (
     <Router>
@@ -123,13 +135,14 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login setAuth={setIsAuthenticated} />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/ai-mentor" element={<AIMentor />} />
           <Route path="/" element={isAuthenticated ? <Dashboard /> : <Login setAuth={setIsAuthenticated} />} />
           <Route path="/resume" element={<ContextAwareResume />} />
           <Route path="/resume-old" element={<ResumeAnalysis />} />
           <Route path="/interview" element={<MockInterview />} />
           <Route path="/career" element={<CareerPath />} />
-          <Route path="/ai-mentor" element={<AIMentor />} />
           <Route path="/internship-profile" element={<InternshipProfile />} />
+          <Route path="/internships" element={<InternshipList />} />
         </Routes>
       </div>
     </Router>

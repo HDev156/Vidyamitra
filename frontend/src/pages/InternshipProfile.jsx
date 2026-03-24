@@ -83,15 +83,20 @@ function InternshipProfile() {
         setFormData(response.data.data)
       }
     } catch (err) {
-      // Profile doesn't exist yet (404), that's okay - user will create one
+      // Handle different error cases
       if (err.status === 404) {
+        // Profile doesn't exist yet - that's okay, user will create one
         console.log('No profile found - user will create a new one')
+      } else if (err.status === 401) {
+        // Authentication error - redirect to login
+        console.log('Authentication required - redirecting to login')
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        navigate('/login')
       } else {
+        // Other errors
         console.error('Error loading profile:', err)
-        // Only show error for non-404 errors
-        if (err.status !== 404) {
-          setError(`Failed to load profile: ${err.message || 'Please try again'}`)
-        }
+        setError(`Failed to load profile: ${err.message || 'Please try again'}`)
       }
     } finally {
       setLoading(false)
@@ -147,11 +152,11 @@ function InternshipProfile() {
       const response = await internshipAPI.profile.createOrUpdate(formData)
       
       if (response.data && response.data.success) {
-        setSuccess('Profile saved successfully! You can now explore internship opportunities.')
+        setSuccess('Profile saved successfully! Redirecting to internship opportunities...')
         window.scrollTo({ top: 0, behavior: 'smooth' })
-        // Navigate to dashboard after 2 seconds
+        // Navigate to internship list after 2 seconds
         setTimeout(() => {
-          navigate('/dashboard')
+          navigate('/internships')
         }, 2000)
       }
     } catch (err) {
